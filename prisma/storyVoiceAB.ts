@@ -10,9 +10,10 @@ import { prisma } from "../server/db";
 import { runAiStep } from "../server/aiService";
 import { buildCast, describeCast } from "../server/characters";
 import { buildFamilyCast, describeFamilyCast } from "../server/familyCharacters";
-import { EMBELLISHMENT_LEVELS, describeProfile, getActiveRules, profileFor } from "../server/pageRules";
+import { DEFAULT_RULES, EMBELLISHMENT_LEVELS, describeProfile, getActiveRules, profileFor } from "../server/pageRules";
 import { formatMemories, recordedBy, type SourceMemory } from "../server/storyPages";
 import { interpretMemory } from "../server/aiService";
+import { getAiStep } from "../server/aiInstructions";
 
 const arg = (name: string, fallback = "") => {
   const i = process.argv.indexOf(`--${name}`);
@@ -31,11 +32,18 @@ const embellishmentPath = arg("embellishment-file");
 const aliasPairs = arg("alias").split(",").filter(Boolean).map((x) => x.split("=") as [string, string]);
 // --memory-json: run a memory that isn't in this database ({title, transcript, events, emotions, themes, recordedBy, childName, householdId}).
 const memoryJsonPath = arg("memory-json");
+// --current-default: the current arm uses the code defaults (page_plan body and Page Rules), as on
+// live, instead of this database's saved edits. --profiles: reading profiles for the proposed arm.
+const currentDefault = process.argv.includes("--current-default");
+const profilesPath = arg("profiles");
 
 async function main() {
   fs.mkdirSync(outDir, { recursive: true });
   const proposedBody = proposedPath ? fs.readFileSync(proposedPath, "utf8") : "";
+  const proposedProfiles: Record<string, any> = profilesPath ? JSON.parse(fs.readFileSync(profilesPath, "utf8")) : {};
   const active = await getActiveRules();
+  if (currentDefault) active.rules = DEFAULT_RULES;
+  const currentOverride = currentDefault ? { body: getAiStep("page_plan")!.defaultBody } : undefined;
   // A memory from a file without an interpretation goes through the real interpret step first.
   const fromFile = memoryJsonPath ? JSON.parse(fs.readFileSync(memoryJsonPath, "utf8")) : null;
   if (fromFile && !fromFile.events) {
@@ -46,7 +54,7 @@ async function main() {
   const memories: any[] = memoryJsonPath
     ? [fromFile].map((m: any) => ({
         id: m.id ?? "file", title: m.title, contributor: null, interpretation: { events: m.events, emotions: m.emotions, themes: m.themes },
-        transcripts: [{ text: m.transcript }], storybook: { child: { displayName: m.childName, householdId: m.householdId } }, recordedByText: m.recordedBy,
+        transcripts: [{ text: m.transcript }], storybook: { child: { displayName: m.childName, householdId: m.householdId } }, recordedByText: m.recordedBy, familyCastText: m.familyCast,
       }))
     : await prisma.memory.findMany({
     where: { id: { in: memoryIds } },
@@ -70,7 +78,7 @@ async function main() {
       recordedBy: m.recordedByText ?? recordedBy(m.contributor),
     };
     const cast = await buildCast([]);
-    const family = await buildFamilyCast(m.storybook.child.householdId);
+    const family = m.familyCastText ? null : await buildFamilyCast(m.storybook.child.householdId);
     for (const stage of stages) {
       const profile = profileFor(active.rules, stage);
       const values = {
@@ -81,14 +89,16 @@ async function main() {
         previous_chapters: "(none yet — this is the first chapter)",
         revision_request: "",
         cast: describeCast(cast),
-        family_cast: describeFamilyCast(family),
+        family_cast: m.familyCastText ?? describeFamilyCast(family!),
       };
       for (const armName of arms) {
-        for (const [from, to] of aliasPairs) values.family_cast = values.family_cast.replace(`Also called: ${from}`, `Also called: ${to}`);
-        if (armName === "proposed" && embellishmentPath) values.embellishment_rules = fs.readFileSync(embellishmentPath, "utf8").trim();
+        const armValues = { ...values };
+        if (armName === "proposed" && proposedProfiles[stage]) armValues.reading_level = describeProfile(proposedProfiles[stage]);
+        for (const [from, to] of aliasPairs) armValues.family_cast = armValues.family_cast.replace(`Also called: ${from}`, `Also called: ${to}`);
+        if (armName === "proposed" && embellishmentPath) armValues.embellishment_rules = fs.readFileSync(embellishmentPath, "utf8").trim();
         const label = `${(m.title ?? m.id).replace(/[^a-z0-9]+/gi, "_").slice(0, 30)}__${stage}__${armName}`;
         jobs.push(async () => {
-          const override = armName === "proposed" ? { body: proposedBody } : undefined;
+          const override = armName === "proposed" ? { body: proposedBody } : currentOverride;
           const started = Date.now();
           if (dry) {
             // Build the prompt the way runAiStep does, without calling the model.
@@ -98,14 +108,14 @@ async function main() {
             const instruction = await getAiInstruction("page_plan");
             const body = override?.body ?? instruction.body;
             const world = (await getAiInstruction("world")).body;
-            const prompt = fillTemplate(body, { ...(await characterCardValues()), ...values, world });
+            const prompt = fillTemplate(body, { ...(await characterCardValues()), ...armValues, world });
             const unresolved = [...prompt.matchAll(/<([a-z_]+)>/g)].map((x) => x[1]).filter((v) => !["baby_vambie"].includes(v));
             fs.writeFileSync(path.join(outDir, `${label}.prompt.txt`), prompt);
             console.log(`[dry] ${label}: ${prompt.length} chars, unresolved variables: ${unresolved.join(", ") || "none"}`);
             return;
           }
           try {
-            const { output, model, prompt } = await runAiStep("page_plan", values, override, [], { trigger: "test" as any, memoryId: m.id, householdId: m.storybook.child.householdId });
+            const { output, model, prompt } = await runAiStep("page_plan", armValues, override, [], { trigger: "test" as any, memoryId: m.id, householdId: m.storybook.child.householdId });
             const pages = Array.isArray(output?.pages) ? output.pages : [];
             const result = {
               memory: m.title, memoryId: m.id, stage, arm: armName, model, seconds: Math.round((Date.now() - started) / 1000),
