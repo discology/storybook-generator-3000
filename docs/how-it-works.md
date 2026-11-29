@@ -135,10 +135,12 @@ A storybook either **grows with the child**, with the stage following their age,
 | Stage | Ages | Pages | Words per page | Words per sentence | Pictures |
 | --- | --- | --- | --- | --- | --- |
 | Read to me | 0–3 | 4–6 | 15 | 8 | A big picture on every page, and one wordless page for the most meaningful moment |
-| Picture book | 3–5 | 6–8 | 35 | 10 | A picture on every page: a vignette to open, framed pictures as the feeling builds, a full page for the biggest moment |
-| Early reader | 5–7 | 6–8 | 50 | 12 | Mostly small vignettes and framed pictures, so the words have room |
+| Picture book | 3–5 | 7–8 | 55 | 20 | A picture on every page: a vignette to open, framed pictures as the feeling builds, a full page for the biggest moment |
+| Early reader | 5–7 | 7–8 | 80 | 14 | Mostly small vignettes and framed pictures, so the words have room |
 | Chapter book | 7–9 | 6–10 | 110 | 18 | Small spot pictures on about every other page; the pages between are words only |
 | Big kid | 9–12 | 4–8 | 230 | 24 | One opening picture, then full pages of words |
+
+At Picture book and Early reader, a chapter tells a real story (VSB-152): the first pages make the reader love what the memory is about, the trouble is slowed down, the feeling is shown in faces and actions, and if it is still there at the end the story says so plainly, next to the comfort that came. The voice is modeled on The Snowy Day. Plan pages aims for 35–55 words a page at Picture book and 50–80 at Early reader.
 
 Changing the stage, or the age at which Baby Vambie becomes "Vambie", only affects new chapters.
 
