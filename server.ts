@@ -1,6 +1,7 @@
 import "dotenv/config";
 import cookieParser from "cookie-parser";
 import express from "express";
+import fs from "fs";
 import path from "path";
 import authRoutes from "./server/authRoutes";
 import { requireAdmin } from "./server/admin";
@@ -31,6 +32,7 @@ import feedbackRoutes from "./server/feedbackRoutes";
 import promptAnswerRoutes from "./server/promptAnswers";
 import featuredStoryRoutes from "./server/featuredStories";
 import teacherRoutes from "./server/teachers";
+import chapterLinkRoutes from "./server/chapterLinks";
 import { startWeeklyDigest } from "./server/feedbackAnalysis";
 import { startHeldTexts, startTextCleanup } from "./server/texts";
 import { startReminders } from "./server/reminders";
@@ -114,6 +116,7 @@ app.use("/api", feedbackRoutes);
 app.use("/api", promptAnswerRoutes);
 app.use("/api", featuredStoryRoutes);
 app.use("/api", teacherRoutes);
+app.use("/api", chapterLinkRoutes);
 
 // In production this server also serves the built web app (npm run build);
 // in development Vite serves it.
@@ -121,6 +124,14 @@ if (production) {
   const dist = path.join(process.cwd(), "dist");
   app.use("/assets", express.static(path.join(dist, "assets"), { immutable: true, maxAge: "1y" }));
   app.use(express.static(dist, { index: false, maxAge: "1h" }));
+  // A chapter link (VSB-153): previews show no picture or name, and search engines skip it.
+  let linkPage: string | null = null;
+  app.get(/^\/s\/[^/]+\/?$/, (_req, res) => {
+    linkPage ??= fs
+      .readFileSync(path.join(dist, "index.html"), "utf8")
+      .replace(/<title>[^<]*<\/title>/, '<title>A chapter from a Vambie storybook</title>\n    <meta name="robots" content="noindex, nofollow" />');
+    res.set({ "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-cache" }).type("html").send(linkPage);
+  });
   app.get(/^\/(?!api\/|uploads\/).*/, (_req, res) => res.sendFile(path.join(dist, "index.html"), { headers: { "Cache-Control": "no-cache" } }));
 }
 

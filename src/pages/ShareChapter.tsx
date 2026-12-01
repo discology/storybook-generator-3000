@@ -155,6 +155,110 @@ export function ChapterAccess() {
   );
 }
 
+// "Anyone with the link" (VSB-153): one link per chapter with a passphrase in
+// it, for family who don't use Vambie. It opens this chapter's words and
+// pictures and nothing else, until it's turned off or given a new passphrase.
+interface ChapterLinkInfo {
+  url: string;
+  passphrase: string;
+  opened: number;
+  lastOpenedAt: string | null;
+  message: string;
+}
+
+const openedLine = (n: number) => (n === 0 ? "Not opened yet" : n === 1 ? "Opened once" : `Opened ${n} times`);
+
+function LinkSection({ chapterId }: { chapterId: string }) {
+  const [link, setLink] = useState<ChapterLinkInfo | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [confirmOff, setConfirmOff] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiGet(`/api/chapters/${chapterId}/link`)
+      .then((d: { link: ChapterLinkInfo | null }) => setLink(d.link))
+      .catch(() => setLink(null));
+  }, [chapterId]);
+
+  const call = async (method: "POST" | "DELETE", body?: object) => {
+    setBusy(true);
+    setError(null);
+    setCopied(false);
+    setConfirmOff(false);
+    try {
+      const d: { link: ChapterLinkInfo | null } = await apiSend(`/api/chapters/${chapterId}/link`, method, body);
+      setLink(d.link);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't do that. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const shareOut = async () => {
+    if (!link) return;
+    if (canShare) {
+      await navigator.share({ text: link.message }).catch(() => undefined);
+      return;
+    }
+    await navigator.clipboard.writeText(link.message).catch(() => undefined);
+    setCopied(true);
+  };
+
+  if (link === undefined) return null;
+  return (
+    <section style={{ marginTop: 26, paddingTop: 20, borderTop: "1.5px solid var(--line)" }}>
+      <h2 className="h-title" style={{ fontSize: 24, margin: "0 0 6px" }}>Anyone with the link</h2>
+      {!link ? (
+        <>
+          <p className="t-small t-muted">For family who don't use Vambie. The link opens just this chapter, with a passphrase built in. No sign-in needed.</p>
+          <button className="btn btn--outline" style={{ marginTop: 14, justifyContent: "space-between" }} onClick={() => void call("POST")} disabled={busy}>
+            {busy ? "Making the link…" : "Make a link"} <Chev />
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="t-small" style={{ fontWeight: 700 }}>
+            Link on · {openedLine(link.opened)}
+          </p>
+          <div className="share-box" style={{ marginTop: 10, overflowWrap: "anywhere" }}>{link.message}</div>
+          <p className="t-small t-muted" style={{ marginTop: 8 }}>
+            Passphrase: <strong style={{ color: "var(--ink)" }}>{link.passphrase}</strong>. It's already in the link. Anyone with this link can read this chapter.
+          </p>
+          <button className="btn btn--outline" style={{ marginTop: 14, justifyContent: "space-between" }} onClick={() => void shareOut()}>
+            {copied ? "Copied" : canShare ? "Share link" : "Copy link"} <Chev />
+          </button>
+          {confirmOff ? (
+            <Note kind="warn" style={{ marginTop: 14 }}>
+              Turn off the link? Anyone who has it won't be able to open this chapter.
+              <span style={{ display: "flex", gap: 16, marginTop: 10 }}>
+                <button type="button" className="tlink" onClick={() => void call("DELETE")} disabled={busy}>
+                  Turn off
+                </button>
+                <button type="button" className="tlink" onClick={() => setConfirmOff(false)}>
+                  Keep it on
+                </button>
+              </span>
+            </Note>
+          ) : (
+            <p className="t-small" style={{ display: "flex", gap: 18, marginTop: 14 }}>
+              <button type="button" className="tlink" onClick={() => void call("POST", { renew: true })} disabled={busy}>
+                New passphrase
+              </button>
+              <button type="button" className="tlink" onClick={() => setConfirmOff(true)} disabled={busy}>
+                Turn off
+              </button>
+            </p>
+          )}
+          <p className="field__hint">A new passphrase stops the old link straight away.</p>
+        </>
+      )}
+      {error && <p className="error-text">{error}</p>}
+    </section>
+  );
+}
+
 // "Send a little story": a chapter link (and a note) for chosen family members.
 const listNames = (names: string[]) => (names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 export default function ShareChapter() {
@@ -280,9 +384,10 @@ export default function ShareChapter() {
             <button className="btn btn--lime btn--caps" style={{ marginTop: 18 }} onClick={() => void send()} disabled={busy || to.length === 0}>
               {busy ? "Sending…" : "Send chapter link"} <Chev />
             </button>
-            <p className="t-center t-small t-muted" style={{ marginTop: 10 }}>Recipients must sign in. Forwarding the link does not grant access.</p>
+            <p className="t-center t-small t-muted" style={{ marginTop: 10 }}>They read it signed in. Forwarding this link doesn't let anyone else in.</p>
           </>
         )}
+        {data.chapter.status === "published" && chapterId && <LinkSection chapterId={chapterId} />}
         <Link to={`${base}/chapters/${chapterId}/access`} className="btn btn--outline" style={{ marginTop: 16, justifyContent: "space-between" }}>
           Manage access <IconChevronRight size={22} />
         </Link>

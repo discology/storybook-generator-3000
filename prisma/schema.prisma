@@ -298,6 +298,7 @@ model Chapter {
   feedback    StoryFeedback[]
   flags       Flag[]
   shares      ChapterShare[]
+  links       ChapterLink[]
   featured    FeaturedStory?
   // Page generation (empty for chapters created before illustrated pages existed).
   ruleSetVersion     Int?
@@ -535,6 +536,27 @@ model ChapterShare {
   recipientIds   String // JSON: contributor ids
   message        String   @default("")
   createdAt      DateTime @default(now())
+}
+
+// A link that opens one chapter for anyone in the family, signed in or not
+// (VSB-153). The passphrase rides after the # in the link, so it never reaches
+// server logs or link previews; the page sends it to check. It's kept readable
+// so the owner can copy the link again: it guards only this chapter, which is
+// in the same database. A chapter has one live link at a time; turning a link
+// off or making a new passphrase sets turnedOffAt on the old one.
+model ChapterLink {
+  id          String    @id @default(cuid())
+  chapterId   String
+  chapter     Chapter   @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  code        String    @unique // the link's public part: /s/<code>
+  passphrase  String    // maple-otter-42
+  createdBy   String    // contributor id
+  opened      Int       @default(0)
+  lastOpenedAt DateTime?
+  turnedOffAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([chapterId])
 }
 
 // A teacher whose ideas shape lesson stories (VSB-147). One replies to Baby

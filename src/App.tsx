@@ -22,6 +22,7 @@ import InvitationAccept from "./pages/InvitationAccept";
 import Settings from "./pages/Settings";
 import SettingsReminders from "./pages/SettingsReminders";
 import { SettingsTextsByLink, SettingsTextsSignedIn } from "./pages/SettingsTexts";
+import LinkedChapter from "./pages/LinkedChapter";
 import SettingsStoryPreferences from "./pages/SettingsStoryPreferences";
 import SettingsPrivacy from "./pages/SettingsPrivacy";
 import ExportMemories, { ExportStatus } from "./pages/Export";
@@ -120,6 +121,7 @@ export default function App() {
                 <Route path="/try/save" element={<TrySave />} />
                 <Route path="/stories/:slug" element={<PublicStory />} />
                 <Route path="/t/:key" element={<SettingsTextsByLink />} />
+                <Route path="/s/:code" element={<LinkedChapter />} />
               </Routes>
             </div>
           }

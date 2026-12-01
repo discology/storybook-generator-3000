@@ -194,8 +194,9 @@ export async function renderMessage(key: string, values: Record<string, string>)
 // Wording the parent sends by hand (an invite or a chapter to copy) leaves out the
 // text settings link and its label, e.g. "Change your texts: <subscription_preferences>":
 // that link belongs to whoever the app texts, not to the people they send it to.
+// The label is plain words starting after a space, so a link just before it is left whole.
 export const forHandSending = (text: string) =>
-  text.replace(/\s*(?:[A-Z][^.!?:<>\n]{0,40}:\s*)?<subscription_preferences>/g, "").trim();
+  text.replace(/\s*(?:(?<=^|\s)[A-Z][A-Za-z ]{0,40}:\s*)?<subscription_preferences>/g, "").trim();
 
 // Links in texts must be absolute; APP_URL is the public address of the app.
 export const appUrl = (path: string) => `${(process.env.APP_URL || "http://localhost:5174").replace(/\/$/, "")}${path}`;
