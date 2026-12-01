@@ -87,6 +87,15 @@ interface PublicStoryData {
   pages: ReaderChapter["pages"];
 }
 
+// A family chapter opened from a passphrase link (VSB-153): its words and
+// pictures only, read the same way as a sample story.
+export interface SharedChapter {
+  code: string;
+  title: string;
+  childName: string;
+  pages: ReaderChapter["pages"];
+}
+
 const asChapter = (s: PublicStoryData): ReaderChapter => ({
   id: s.slug,
   title: s.title,
@@ -111,9 +120,9 @@ interface DragState {
   dx: number;
 }
 
-export default function Reader({ publicSlug }: { publicSlug?: string }) {
+export default function Reader({ publicSlug, shared }: { publicSlug?: string; shared?: SharedChapter }) {
   const { id, chapterId } = useParams();
-  const isPublic = Boolean(publicSlug);
+  const isPublic = Boolean(publicSlug || shared);
   const navigate = useNavigate();
   const [chapter, setChapter] = useState<ReaderChapter | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "denied" | "missing">("loading");
@@ -162,6 +171,11 @@ export default function Reader({ publicSlug }: { publicSlug?: string }) {
     setState("loading");
     setIndex(0);
     setTurnDir(0);
+    if (shared) {
+      setChapter(asChapter({ slug: shared.code, title: shared.title, pages: shared.pages }));
+      setState("ready");
+      return;
+    }
     if (publicSlug) {
       apiGet(`/api/public/stories/${encodeURIComponent(publicSlug)}`)
         .then((s: PublicStoryData) => {
@@ -182,7 +196,7 @@ export default function Reader({ publicSlug }: { publicSlug?: string }) {
         if (err.status === 401) navigate(`/sign-in?next=${encodeURIComponent(window.location.pathname)}`);
         else setState(err.status === 403 ? "denied" : "missing");
       });
-  }, [chapterId, publicSlug, navigate]);
+  }, [chapterId, publicSlug, shared, navigate]);
 
   useEffect(() => {
     try {
@@ -420,6 +434,7 @@ export default function Reader({ publicSlug }: { publicSlug?: string }) {
 
   const base = `/storybooks/${chapter.storybook.id}`;
   const page = pages[Math.min(index, pages.length - 1)];
+  const publicLabel = shared ? `${capitalize(possessive(shared.childName))} story` : "A Vambie story";
   const hidden = prefs.hide && !barsShown;
   const textSize = SIZES[prefs.size] ?? 1;
 
@@ -431,7 +446,7 @@ export default function Reader({ publicSlug }: { publicSlug?: string }) {
   const chapterHead = (
     <header className="reader__head">
       <span className="reader__chapter">
-        {isPublic ? "A Vambie story" : chapterLabel(chapter.sequence)}
+        {isPublic ? publicLabel : chapterLabel(chapter.sequence)}
         {chapter.beforeBirth ? " · Before you arrive" : ""}
         {chapter.growing ? " · Still being written" : ""}
       </span>
@@ -523,7 +538,7 @@ export default function Reader({ publicSlug }: { publicSlug?: string }) {
   );
   const ending = (
     <div className="ending">
-      <span className="reader__chapter">{isPublic ? "A Vambie story" : chapterLabel(chapter.sequence)}</span>
+      <span className="reader__chapter">{isPublic ? publicLabel : chapterLabel(chapter.sequence)}</span>
       <h1 className="ending__line">{chapter.title}</h1>
       {endingPicture && (
         <div className="reader__pic reader__pic--inset" style={{ maxWidth: 360, margin: "0 auto" }}>
@@ -544,6 +559,11 @@ export default function Reader({ publicSlug }: { publicSlug?: string }) {
         </div>
       ) : (
         <p className="ending__end">{isPublic ? "The end" : `End of chapter ${chapter.sequence}`}</p>
+      )}
+      {shared && (
+        <p className="t-small" style={{ marginTop: 18, maxWidth: 380, marginLeft: "auto", marginRight: "auto" }}>
+          Want to add a memory to {possessive(shared.childName)} story? Ask the family for an invitation.
+        </p>
       )}
       {isPublic ? (
         <div className="stack" style={{ marginTop: 22, maxWidth: 380, marginLeft: "auto", marginRight: "auto" }}>

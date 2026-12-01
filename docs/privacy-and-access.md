@@ -39,6 +39,7 @@ Who can start a storybook on the hosted app is a setting. It's invite-only by de
 - The owner sees chapters while they're being made. Everyone else only sees a chapter once it's published.
 - Each chapter can be readable by **everyone in the family**, **selected family members**, or **only the owner**.
 - A link to a chapter only works for someone who's signed in and allowed to read it. Forwarding the link doesn't grant access.
+- The exception is a link the owner makes under **Anyone with the link** (VSB-153): anyone who has the whole link, passphrase included, can read that one chapter's words and pictures without signing in. It never shows recordings, other chapters, the family or settings. The owner can turn it off or give it a new passphrase at any time, and either stops the old link straight away.
 - A chapter is held for review, and taken out of the book if it was already published, when the Guardian finds a problem, when an admin holds it, or when a memory it was made from is deleted. It comes back once it's reviewed and published again.
 
 ## What's sent to AI providers
@@ -89,6 +90,7 @@ On the hosted app ([Deployment](deployment.md)):
 - everything travels over HTTPS, and session cookies are HTTPS-only and HTTP-only;
 - sign-in codes are only texted, through Twilio Verify, which also limits how often codes can be requested;
 - the link to someone's Text messages settings in a text (`/t/<key>`, VSB-138) opens without signing in, so it carries a random key of 72 bits; it only shows and changes that person's text settings and memory reminders on or off (their number masked, no storybook content, a child's name only to tell two storybooks apart);
+- a chapter link (`/s/<code>#<passphrase>`, VSB-153) carries a random 12-character code and a passphrase; the passphrase sits after the #, so browsers don't send it with the page request and it stays out of server logs and link previews. The page sends it to be checked, 10 wrong tries from one network pause the link there for an hour, and pictures are served only after a correct passphrase (a 12-hour signed cookie for that link). The passphrase is stored as written, so the owner can copy the link again: it guards only that chapter, which is in the same database. Link pages tell search engines not to index them, and previews show only "A chapter from a Vambie storybook";
 - the database and files live on an encrypted disk, with a daily snapshot kept for 5 days.
 
 ## Known limitations
