@@ -3070,11 +3070,14 @@ label.chip {
 
 /* ---------- Bottom sheet & dialogs ---------- */
 
+/* Sheets and dialogs render in a portal at the end of <body>, so they must sit
+   above every full-screen page layer, including the reader (z-index 50).
+   Keep this group at 60 and up. */
 .backdrop {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.45);
-  z-index: 40;
+  z-index: 60;
 }
 
 .backdrop[data-state="open"]:not([data-vaul-overlay]) {
@@ -3101,7 +3104,7 @@ label.chip {
   border-radius: 26px 26px 0 0;
   box-shadow: 0 0 0 1.5px var(--sheet-edge), 0 -12px 36px rgba(0, 0, 0, 0.18);
   padding: 10px 22px calc(22px + var(--safe-bottom));
-  z-index: 41;
+  z-index: 61;
   outline: none;
 }
 
@@ -3124,7 +3127,7 @@ label.chip {
   border-radius: 22px;
   box-shadow: 0 0 0 1.5px var(--sheet-edge), 0 24px 60px rgba(0, 0, 0, 0.35);
   padding: 22px 22px 20px;
-  z-index: 42;
+  z-index: 62;
   outline: none;
 }
 
@@ -5788,7 +5791,7 @@ button.btn-small,
   color: var(--ink);
   border-radius: 22px;
   padding: 22px 24px 24px;
-  z-index: 41;
+  z-index: 61;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 
