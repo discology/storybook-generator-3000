@@ -6897,3 +6897,9 @@ input[type="radio"] {
   bottom: auto;
   top: 24px;
 }
+
+/* Keyboard focus: a visible ring on family-screen controls. :where() keeps specificity low so a component's own focus style still wins. */
+:where(.shell, .bsheet, .confirm-dialog) :where(a, button, summary, [role="button"], [role="tab"], [role="radio"], [role="switch"]):focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 2px;
+}

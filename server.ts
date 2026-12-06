@@ -42,6 +42,7 @@ import planRoutes from "./server/planRoutes";
 import referralRoutes, { captureReferral, referralLanding } from "./server/referrals";
 import funnelRoutes, { captureAttribution } from "./server/funnel";
 import { checkModels } from "./server/modelCheck";
+import { compressJson } from "./server/compression";
 
 const production = process.env.NODE_ENV === "production";
 
@@ -59,6 +60,7 @@ if (production) {
   });
 }
 app.use(express.json());
+app.use(compressJson);
 // Twilio's webhooks post form fields (server/textRoutes.ts).
 app.use("/api/twilio", express.urlencoded({ extended: false }));
 app.use(cookieParser());

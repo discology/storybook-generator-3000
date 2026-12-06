@@ -15,7 +15,8 @@ after(async () => {
   await prisma.$disconnect();
 });
 
-const get = (path: string, cookie = "") => fetch(server.base + path, { headers: { cookie }, redirect: "manual" });
+const get = (path: string, cookie = "", acceptEncoding = "identity") =>
+  fetch(server.base + path, { headers: { cookie, "accept-encoding": acceptEncoding }, redirect: "manual" });
 const send = (path: string, method: string, body: unknown, cookie = "") =>
   fetch(server.base + path, { method, headers: { cookie, "content-type": "application/json" }, body: JSON.stringify(body), redirect: "manual" });
 
@@ -81,6 +82,18 @@ test("a long-running family's home loads, without every transcript", async () =>
   console.log(`home response: ${(body.length / 1024).toFixed(0)} KB in ${ms} ms`);
   assert.ok(body.length < 1_200_000, `home response is ${body.length} bytes`);
 
+  const compressed = await get(`/api/storybooks/${f.storybook.id}`, f.owner.cookie, "gzip");
+  assert.equal(compressed.status, 200);
+  assert.equal(compressed.headers.get("content-encoding"), "gzip");
+  assert.match(compressed.headers.get("vary") ?? "", /Accept-Encoding/i);
+  const compressedLength = Number(compressed.headers.get("content-length"));
+  const compressedData = await compressed.json();
+  assert.equal(compressedData.id, data.id);
+  assert.equal(compressedData.memories.length, data.memories.length);
+  assert.equal(compressedData.chapters.length, data.chapters.length);
+  assert.equal(compressedData.memories[0].excerpt, data.memories[0].excerpt);
+  assert.ok(compressedLength < Buffer.byteLength(body) / 2, `gzip response is ${compressedLength} bytes for ${body.length} uncompressed bytes`);
+
   // Full words are still searchable, past the excerpt.
   const search = await (await get(`/api/storybooks/${f.storybook.id}/memories/search?q=needlezebra`, f.owner.cookie)).json();
   assert.deepEqual(search.ids, ["mem7"]);
@@ -95,6 +108,30 @@ test("search never returns a memory the reader can't see", async () => {
   const theirs = await (await get(`/api/storybooks/${f.storybook.id}/memories/search?q=pineapple`, relative.cookie)).json();
   assert.deepEqual(theirs.ids, []);
   assert.equal((await get(`/api/storybooks/${f.storybook.id}/memories/search?q=pineapple`)).status, 401);
+});
+
+test("home progress polling reports active work without exposing family data", async () => {
+  const f = await family();
+  const memory = await prisma.memory.create({
+    data: { storybookId: f.storybook.id, contributorId: f.me.id, status: "transcribing" },
+  });
+  const chapter = await prisma.chapter.create({
+    data: { storybookId: f.storybook.id, sequence: 1, title: "Park", content: "Words.", pagesStatus: "illustrating" },
+  });
+  const progress = async () => get(`/api/storybooks/${f.storybook.id}/progress`, f.owner.cookie);
+
+  let response = await progress();
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { busy: true });
+
+  await prisma.memory.update({ where: { id: memory.id }, data: { status: "ready" } });
+  response = await progress();
+  assert.deepEqual(await response.json(), { busy: true }, "illustration work still keeps the home busy");
+
+  await prisma.chapter.update({ where: { id: chapter.id }, data: { pagesStatus: "ready" } });
+  response = await progress();
+  assert.deepEqual(await response.json(), { busy: false });
+  assert.equal((await get(`/api/storybooks/${f.storybook.id}/progress`)).status, 401);
 });
 
 test("the owner's home says why the next chapter can't be made", async () => {
