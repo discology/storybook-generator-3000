@@ -10,5 +10,6 @@ prisma/*.db-journal
 .git
 .vscode
 docs
+vambie-kit
 *.log
 .DS_Store
