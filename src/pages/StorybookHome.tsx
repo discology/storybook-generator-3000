@@ -11,7 +11,7 @@ import { heldChapters, heldLabel, voicesLine, waitingChapters } from "../lib/cha
 import { askedLine, audienceFor, cardFitsChild, cardPose, JUST_TALK, type AskedCard } from "../lib/promptStages";
 import { fillPrompt, promptValues } from "../lib/promptVariables";
 import { capitalize, childLabel, possessive } from "../lib/format";
-import type { Prompt, StorybookView } from "../types";
+import type { Prompt, StorybookProgress, StorybookView } from "../types";
 
 const PROCESSING = ["recorded", "transcribing", "transcribed"];
 
@@ -39,11 +39,22 @@ export default function StorybookHome() {
       storybook.chapters.some((c) => c.pagesStatus === "illustrating"));
 
   // Keep in-progress work fresh without a manual refresh.
+  const storybookId = storybook?.id;
   useEffect(() => {
-    if (!busy) return;
-    const t = setInterval(() => reload(true), 8000);
-    return () => clearInterval(t);
-  }, [busy, reload]);
+    if (!busy || !storybookId) return;
+    let active = true;
+    const t = setInterval(() => {
+      apiGet(`/api/storybooks/${storybookId}/progress`)
+        .then((progress: StorybookProgress) => {
+          if (active && !progress.busy) reload(true);
+        })
+        .catch(() => undefined);
+    }, 8000);
+    return () => {
+      active = false;
+      clearInterval(t);
+    };
+  }, [busy, reload, storybookId]);
 
   // Baby Vambie always asks something: a question someone in the family passed on
   // to you (VSB-131), then this week's question until you've answered it, then the

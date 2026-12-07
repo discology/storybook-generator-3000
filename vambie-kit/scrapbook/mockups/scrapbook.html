@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vambie scrapbook mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b2e24;--muted:#7a6a5a;--line:#e2d6bd;--cream:#fbf6e8;--paper:#f4ecd8;--lime:#86d6d0;--edge:rgba(59,46,36,.18);--gold:#f3dc8f;--pink:#f5cbbd;--green:#cfe3b5;--blue:#c9def0}
+*{box-sizing:border-box}html,body{margin:0}
+body{width:390px;height:844px;overflow:hidden;background:var(--paper);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;position:relative}
+.top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.word{font-weight:800;font-size:22px;letter-spacing:.04em}
+.ava{width:40px;height:40px;border-radius:50%;background:#20303a;border:3px solid var(--lime);overflow:hidden}.ava img{width:100%;margin-top:6px}
+.back{font-weight:600;font-size:17px;display:flex;gap:10px;align-items:center}
+h1{font:600 36px/1.1 Fraunces,Georgia,serif;margin:2px 20px 16px}
+.seg{margin:0 20px 16px;display:flex;background:#eadfc6;border-radius:999px;padding:4px}
+.seg span{flex:1;text-align:center;padding:9px 0;border-radius:999px;font-weight:700;font-size:15px}.seg .on{background:var(--cream);box-shadow:0 0 0 1.5px var(--edge)}
+.month{margin:0 20px 14px;background:var(--cream);border-radius:20px;box-shadow:0 0 0 1.5px var(--edge);padding:16px}
+.month h2{font:600 24px Fraunces,Georgia,serif;margin:0 0 10px}
+.strip{display:flex;gap:10px;margin-bottom:10px}
+.tp{position:relative;width:96px;height:72px;background:#fff;padding:4px;box-shadow:0 2px 6px rgba(0,0,0,.12)}.tp img{width:100%;height:100%;object-fit:cover}
+.tp:before{content:"";position:absolute;top:-7px;left:30px;width:36px;height:14px;background:var(--gold);opacity:.85;transform:rotate(-4deg)}
+.r1{transform:rotate(-2deg)}.r2{transform:rotate(1.5deg)}.r3{transform:rotate(-1deg)}
+.meta{color:var(--muted);font-size:14px;font-weight:600}
+.nav{position:absolute;left:0;right:0;bottom:0;height:74px;background:var(--paper);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:14px;font-weight:600}
+.nav .on{color:#1f6f6a}
+.col{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:4px 20px 0}
+.pic{background:#fff;padding:6px 6px 8px;box-shadow:0 2px 8px rgba(0,0,0,.12);position:relative}.pic img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.pic:before{content:"";position:absolute;top:-8px;left:38%;width:44px;height:15px;opacity:.85;background:var(--pink);transform:rotate(3deg)}
+.pic small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.note{background:var(--cream);border-radius:14px;box-shadow:0 0 0 1.5px var(--edge);padding:12px;font-size:14px;position:relative}
+.note b{display:block;padding-right:30px;font-size:15px;margin-bottom:2px}.note .who{color:var(--muted);font-size:12px;font-weight:700}
+.note .face{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;background:#dff2ef;overflow:hidden}.note .face img{width:100%}
+.q{background:var(--gold);border-radius:14px;padding:12px;font:600 16px/1.25 Fraunces,Georgia,serif;display:flex;gap:6px;align-items:flex-end}.q img{width:46px}
+.sticky{background:#fff3a8;padding:12px;font-size:14px;box-shadow:0 3px 8px rgba(0,0,0,.12);transform:rotate(1.5deg)}.sticky .who{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-top:6px}
+.from{padding:14px 20px;font-size:14px;color:var(--muted);font-weight:600}.from a{color:#1f6f6a}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:16px;background:var(--lime);font-weight:800;font-size:17px;letter-spacing:.02em}
+.btn.out{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.float{position:absolute;left:20px;right:20px;bottom:90px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--cream);border-radius:26px 26px 0 0;padding:10px 22px 28px;box-shadow:0 0 0 1.5px var(--edge)}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font:600 24px Fraunces,Georgia,serif;margin:0 0 6px}
+.field{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;height:110px;font-size:16px}
+.count{text-align:right;font-size:13px;color:var(--muted);margin:6px 0 10px}
+.fine{font-size:14px;color:var(--muted);margin:0 0 14px}
+.blur{filter:saturate(.9)}
+</style></head><body>
+<div id="A" hidden>
+ <div class="top"><span class="word">VAMBIE</span><span class="ava"><img src="../../../public/art/vambie-peek.webp" alt=""></span></div>
+ <h1>Theo's book.</h1>
+ <div class="seg"><span>Chapters</span><span class="on">Scrapbook</span></div>
+ <div class="month"><h2>December 2026</h2><div class="strip"><span class="tp r1"><img src="../../../public/art/how/moment.jpg" alt=""></span><span class="tp r2"><img src="../../../public/art/how/book.jpg" alt=""></span><span class="tp r3"><img src="../../../public/art/how/grandma.jpg" alt=""></span></div><div class="meta">4 pictures · 6 memories · 2 notes</div></div>
+ <div class="month"><h2>November 2026</h2><div class="strip"><span class="tp r2"><img src="../../../public/art/how/dad.jpg" alt=""></span><span class="tp r3"><img src="../../../public/art/how/mom.jpg" alt=""></span><span class="tp r1"><img src="../../../public/art/how/reflect.jpg" alt=""></span></div><div class="meta">9 pictures · 11 memories · 1 note</div></div>
+ <div class="month"><h2>October 2026</h2><div class="strip"><span class="tp r3"><img src="../../../public/art/how/nudge.jpg" alt=""></span><span class="tp r1"><img src="../../../public/art/how/book.jpg" alt=""></span><span class="tp r2"><img src="../../../public/art/how/moment.jpg" alt=""></span></div><div class="meta">7 pictures · 8 memories</div></div>
+ <nav class="nav"><span>Home</span><span class="on">Book</span><span>Memories</span><span>Family</span></nav>
+</div>
+<div id="B" hidden>
+ <div class="top"><span class="back">‹ December 2026</span></div>
+ <div class="col">
+  <div style="display:grid;gap:14px">
+   <div class="pic" style="transform:rotate(-1.5deg)"><img src="../../../public/art/how/moment.jpg" alt=""><small>Chapter 13 · page 3</small></div>
+   <div class="q"><span>What made you smile today?</span><img src="../../../public/art/vambie-star.webp" alt=""></div>
+   <div class="sticky">Theo said "duck" four times on the walk home.<span class="who">Grandma · Dec 3</span></div>
+  </div>
+  <div style="display:grid;gap:14px;align-content:start;padding-top:18px">
+   <div class="note"><span class="face"><img src="../../../public/art/vambie-peek.webp" alt=""></span><b>The ducks followed us</b><span class="who">Mom · Dec 1</span><br>We went to the park and the ducks followed us all the way home…</div>
+   <div class="pic" style="transform:rotate(2deg)"><img src="../../../public/art/how/grandma.jpg" alt=""><small>Chapter 13 · page 6</small></div>
+   <div class="note"><span class="face"><img src="../../../public/art/vambie-hug-book.webp" alt=""></span><b>First snow</b><span class="who">Dad · Dec 4</span><br>He tried to catch it on his tongue.</div>
+  </div>
+ </div>
+ <div class="from">From <a>Chapter 12</a> and <a>Chapter 13</a></div>
+ <div class="btn float">＋ Add a note</div>
+ <nav class="nav"><span>Home</span><span class="on">Book</span><span>Memories</span><span>Family</span></nav>
+</div>
+<div id="C" hidden>
+ <div class="top"><span class="back">‹ December 2026</span></div><div class="col blur"><div class="pic"><img src="../../../public/art/how/moment.jpg" alt=""></div><div class="note"><b>The ducks followed us</b></div></div>
+ <div class="dim"></div>
+ <div class="sheet"><div class="grab"></div>
+  <img src="../../../public/art/how/moment.jpg" alt="" style="width:100%;border-radius:12px;aspect-ratio:4/3;object-fit:cover;border:1.5px solid var(--ink)">
+  <p style="font:400 19px/1.5 Georgia,serif;margin:14px 0 6px">Baby Vambie waved to the ducks. They waddled all the way home.</p>
+  <p class="fine">Chapter 13 · page 3</p>
+  <div class="btn">Read this page ›</div>
+ </div>
+</div>
+<div id="D" hidden>
+ <div class="top"><span class="back">‹ December 2026</span></div><div class="col"><div class="pic"><img src="../../../public/art/how/moment.jpg" alt=""></div><div class="note"><b>The ducks followed us</b></div></div>
+ <div class="dim"></div>
+ <div class="sheet"><div class="grab"></div>
+  <h3>Add a note to December</h3>
+  <div class="field">He waved bye-bye to every duck by name.</div>
+  <div class="count">41 / 280</div>
+  <p class="fine">Everyone who can open this storybook will see your note. It won't be used in stories.</p>
+  <div class="sticky" style="margin:0 40px 18px">He waved bye-bye to every duck by name.<span class="who">You · today</span></div>
+  <div class="btn">Add to the scrapbook</div>
+  <div class="btn out" style="margin-top:10px">Cancel</div>
+ </div>
+</div>
+<script>document.getElementById(location.hash.slice(1)||"A").hidden=false</script>
+</body></html>

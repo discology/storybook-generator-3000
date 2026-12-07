@@ -431,6 +431,10 @@ export interface StorybookView {
   myRole: string;
 }
 
+export interface StorybookProgress {
+  busy: boolean;
+}
+
 export interface ThisWeek {
   nextChapterAt: string;
   generating: boolean;

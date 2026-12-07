@@ -50,6 +50,7 @@ const countJson = (json: string | null) => {
   }
 };
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MEMORY_PROCESSING_STATUSES = ["recorded", "transcribing", "transcribed"];
 
 // --- Onboarding: household, child, the parent as owner, and the storybook ---
 router.post("/storybooks", async (req, res) => {
@@ -150,6 +151,26 @@ router.get("/storybooks", async (req, res) => {
       };
     })
   );
+});
+
+// Home polls this small status while background work is running. The full
+// storybook can contain thousands of memories and pages, which aren't needed
+// again until work finishes and the client reloads it.
+router.get("/storybooks/:id/progress", async (req, res) => {
+  const member = await requireMember(req, res, req.params.id);
+  if (!member) return;
+  const storybookId = member.storybook.id;
+  const [processingMemory, illustratingChapter] = await Promise.all([
+    prisma.memory.findFirst({
+      where: { storybookId, status: { in: MEMORY_PROCESSING_STATUSES } },
+      select: { id: true },
+    }),
+    prisma.chapter.findFirst({
+      where: { storybookId, pagesStatus: "illustrating" },
+      select: { id: true },
+    }),
+  ]);
+  res.json({ busy: isGenerating(storybookId) || Boolean(processingMemory) || Boolean(illustratingChapter) });
 });
 
 // The storybook as the signed-in family member may see it.
